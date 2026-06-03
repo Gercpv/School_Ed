@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduFlow — Онлайн-обучение с репетитором</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#0B0F1A;
+  --navy:#0E1628;
+  --navy2:#131C35;
+  --blue:#1A2B52;
+  --accent:#4F8EF7;
+  --accent2:#A78BFA;
+  --gold:#F5C842;
+  --white:#FFFFFF;
+  --muted:rgba(255,255,255,0.55);
+  --card:rgba(255,255,255,0.05);
+  --card-border:rgba(255,255,255,0.10);
+}
+html{scroll-behavior:smooth;overflow-x:hidden;}
+body{font-family:'Manrope',sans-serif;background:var(--navy);color:var(--white);overflow-x:hidden;}
+
+/* ─── HERO ─── */
+#hero{
+  position:relative;
+  width:100%;height:100vh;
+  overflow:hidden;
+  display:flex;align-items:center;
+}
+.hero-photo{
+  position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1513258496099-48168024aec0?w=1600&q=90&fit=crop&crop=center') center center/cover no-repeat;
+}
+.hero-photo::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(105deg,rgba(11,15,26,0.82) 0%,rgba(11,15,26,0.45) 55%,rgba(11,15,26,0.15) 100%);
+}
+.hero-content{
+  position:relative;z-index:2;
+  max-width:680px;
+  padding:0 6vw;
+  padding-top:80px;
+  margin-bottom:120px;
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(79,142,247,0.15);
+  border:1px solid rgba(79,142,247,0.35);
+  color:var(--accent);
+  font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;
+  padding:6px 16px;border-radius:100px;margin-bottom:2rem;
+}
+.hero-tag::before{content:'●';font-size:0.5rem;}
+.hero-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.8rem,6vw,5.2rem);
+  font-weight:900;line-height:1.08;
+  letter-spacing:-0.02em;
+  margin-bottom:1.6rem;
+}
+.hero-title em{
+  font-style:italic;color:var(--gold);
+  display:block;
+}
+.hero-sub{
+  font-size:1.05rem;color:rgba(255,255,255,0.75);
+  line-height:1.75;max-width:440px;margin-bottom:2.8rem;
+}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-primary{
+  font-family:'Manrope',sans-serif;
+  font-size:0.88rem;font-weight:700;
+  padding:1rem 2.2rem;
+  background:var(--accent);color:#fff;
+  border:none;border-radius:12px;cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(79,142,247,0.5);}
+.btn-ghost{
+  font-family:'Manrope',sans-serif;
+  font-size:0.88rem;font-weight:600;
+  padding:1rem 2rem;
+  background:transparent;color:#fff;
+  border:1.5px solid rgba(255,255,255,0.3);border-radius:12px;cursor:pointer;
+  transition:border-color .2s;
+}
+.btn-ghost:hover{border-color:rgba(255,255,255,0.7);}
+.hero-scroll{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  color:rgba(255,255,255,0.4);font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;
+  cursor:pointer;z-index:2;
+}
+.scroll-line{
+  width:1px;height:50px;
+  background:linear-gradient(to bottom,rgba(255,255,255,0.4),transparent);
+  animation:scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse{0%,100%{opacity:.4;transform:scaleY(1)}50%{opacity:1;transform:scaleY(0.6)}}
+
+/* ─── RIBBON CANVAS ─── */
+#ribbon-canvas{
+  position:fixed;inset:0;pointer-events:none;z-index:999;
+  opacity:0;transition:opacity .3s;
+}
+#ribbon-canvas.active{opacity:1;}
+
+/* ─── MAIN CONTENT ─── */
+#main{
+  position:relative;
+  background:linear-gradient(160deg,#0B0F1A 0%,#0E1628 40%,#111E3A 100%);
+  min-height:100vh;
+}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.1rem 6vw;
+  transition:background .4s,backdrop-filter .4s;
+}
+nav.scrolled{
+  background:rgba(11,15,26,0.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.07);
+}
+.logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--white);}
+.logo span{color:var(--accent);}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{font-size:0.82rem;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:#fff;}
+.nav-right{display:flex;align-items:center;gap:1rem;}
+.nav-tag{
+  font-size:0.72rem;font-weight:700;letter-spacing:0.06em;
+  color:rgba(255,255,255,0.75);
+  background:rgba(79,142,247,0.12);
+  border:1px solid rgba(79,142,247,0.25);
+  padding:5px 14px;border-radius:100px;
+  white-space:nowrap;
+}
+.nav-cta{
+  font-family:'Manrope',sans-serif;font-size:0.8rem;font-weight:700;
+  padding:.6rem 1.5rem;background:var(--accent);color:#fff;
+  border:none;border-radius:9px;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(79,142,247,0.45);}
+
+/* ─── SECTIONS ─── */
+section{padding:6rem 6vw;}
+.sec-eyebrow{
+  font-size:0.7rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:0.8rem;display:block;
+}
+.sec-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,4vw,3.2rem);font-weight:900;
+  line-height:1.12;letter-spacing:-0.02em;margin-bottom:1rem;
+}
+.sec-sub{font-size:0.92rem;color:var(--muted);line-height:1.8;max-width:520px;}
+
+/* ─── SUBJECTS ─── */
+#subjects{padding-top:5rem;}
+.subjects-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1rem;margin-top:3rem;
+}
+.subject-card{
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:18px;padding:1.8rem 1.5rem;
+  cursor:pointer;
+  transition:transform .25s,border-color .25s,background .25s;
+  position:relative;overflow:hidden;
+}
+.subject-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 30%,rgba(79,142,247,0.12),transparent 70%);
+  opacity:0;transition:opacity .3s;
+}
+.subject-card:hover{transform:translateY(-5px);border-color:rgba(79,142,247,0.4);}
+.subject-card:hover::before{opacity:1;}
+.subject-icon{font-size:2.2rem;margin-bottom:1rem;display:block;}
+.subject-name{font-size:1rem;font-weight:700;margin-bottom:.4rem;}
+.subject-level{font-size:0.72rem;color:var(--accent);font-weight:600;margin-bottom:.6rem;}
+.subject-desc{font-size:0.78rem;color:var(--muted);line-height:1.6;}
+.subject-price{
+  display:inline-block;margin-top:1rem;
+  font-size:0.8rem;font-weight:700;color:var(--gold);
+}
+
+/* ─── TEACHERS ─── */
+#teachers{background:rgba(255,255,255,0.02);border-radius:32px;margin:0 2vw;}
+.teachers-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:1.5rem;margin-top:3rem;
+}
+.teacher-card{
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:20px;overflow:hidden;
+  transition:transform .25s;
+}
+.teacher-card:hover{transform:translateY(-4px);}
+.teacher-photo{
+  width:100%;height:240px;object-fit:cover;object-position:center 10%;
+  display:block;
+}
+.teacher-photo-placeholder{
+  width:100%;height:200px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:4rem;
+}
+.t1-bg{background:linear-gradient(135deg,#1a2a4a,#2a1a4a);}
+.t2-bg{background:linear-gradient(135deg,#1a3a2a,#2a3a1a);}
+.t3-bg{background:linear-gradient(135deg,#3a1a1a,#2a1a3a);}
+.teacher-info{padding:1.4rem;}
+.teacher-name{font-size:1rem;font-weight:700;margin-bottom:.3rem;}
+.teacher-subject{font-size:0.78rem;color:var(--accent);font-weight:600;margin-bottom:.5rem;}
+.teacher-bio{font-size:0.78rem;color:var(--muted);line-height:1.65;}
+.teacher-rating{
+  display:flex;align-items:center;gap:6px;
+  margin-top:1rem;font-size:0.8rem;font-weight:600;
+}
+.stars{color:var(--gold);letter-spacing:1px;}
+
+/* ─── REVIEWS ─── */
+#reviews{
+  background:linear-gradient(160deg,rgba(79,142,247,0.06) 0%,rgba(167,139,250,0.04) 100%);
+  border-radius:32px;margin:0 2vw;
+}
+.reviews-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:1.5rem;margin-top:3rem;
+}
+.review-card{
+  background:linear-gradient(145deg,rgba(255,255,255,0.07),rgba(255,255,255,0.03));
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:24px;padding:2rem;
+  position:relative;overflow:hidden;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+}
+.review-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(79,142,247,0.35);
+  box-shadow:0 12px 40px rgba(79,142,247,0.12);
+}
+.review-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-radius:24px 24px 0 0;
+}
+.review-card::after{
+  content:'"';position:absolute;bottom:-1rem;right:1.2rem;
+  font-family:'Playfair Display',serif;font-size:7rem;font-weight:900;
+  color:rgba(79,142,247,0.08);line-height:1;pointer-events:none;
+}
+.review-stars{
+  display:flex;gap:2px;margin-bottom:1rem;
+}
+.review-stars span{color:var(--gold);font-size:0.85rem;}
+.review-text{
+  font-size:0.88rem;color:rgba(255,255,255,0.85);
+  line-height:1.8;margin-bottom:1.5rem;
+  font-style:italic;
+}
+.reviewer{display:flex;align-items:center;gap:.8rem;}
+.reviewer-avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;font-weight:700;flex-shrink:0;
+  box-shadow:0 0 0 3px rgba(79,142,247,0.2);
+}
+.reviewer-name{font-size:0.84rem;font-weight:700;}
+.reviewer-sub{font-size:0.7rem;color:var(--accent);font-weight:600;margin-top:2px;}
+
+/* ─── CONTACT ─── */
+#contact{
+  background:linear-gradient(135deg,rgba(79,142,247,0.12),rgba(167,139,250,0.08));
+  border:1px solid rgba(79,142,247,0.2);
+  border-radius:32px;margin:0 2vw 6rem;
+}
+.contact-inner{
+  display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;
+}
+.contact-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,3.5vw,3rem);font-weight:900;line-height:1.1;
+  margin-bottom:1rem;
+}
+.contact-title em{font-style:italic;color:var(--gold);}
+.contact-desc{font-size:0.88rem;color:var(--muted);line-height:1.8;}
+.contact-perks{display:flex;flex-direction:column;gap:.7rem;margin-top:2rem;}
+.perk{display:flex;align-items:center;gap:.7rem;font-size:0.85rem;font-weight:500;}
+.perk-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+.contact-form{display:flex;flex-direction:column;gap:.8rem;}
+.f-input{
+  font-family:'Manrope',sans-serif;font-size:0.85rem;
+  padding:.95rem 1.2rem;
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.12);color:#fff;
+  border-radius:12px;outline:none;transition:border-color .2s;
+}
+.f-input::placeholder{color:rgba(255,255,255,0.35);}
+.f-input:focus{border-color:rgba(79,142,247,0.6);}
+.f-select{
+  font-family:'Manrope',sans-serif;font-size:0.85rem;
+  padding:.95rem 1.2rem;
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.12);
+  color:rgba(255,255,255,0.7);border-radius:12px;outline:none;cursor:pointer;
+}
+.f-select option{background:#1a2b52;color:#fff;}
+.f-btn{
+  font-family:'Manrope',sans-serif;font-size:.9rem;font-weight:800;
+  padding:1.1rem;background:var(--accent);color:#fff;
+  border:none;border-radius:12px;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+}
+.f-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(79,142,247,0.5);}
+.f-note{font-size:0.7rem;color:rgba(255,255,255,0.4);text-align:center;}
+
+/* ─── FOOTER ─── */
+footer{
+  background:rgba(0,0,0,0.3);
+  padding:2rem 6vw;
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid rgba(255,255,255,0.07);
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-logo{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;}
+.footer-logo span{color:var(--accent);}
+.footer-copy{font-size:0.72rem;color:var(--muted);}
+
+/* ─── SCROLL REVEAL ─── */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* ─── MOBILE ─── */
+/* ─── HAMBURGER ─── */
+.hamburger{
+  display:none;flex-direction:column;gap:5px;
+  background:transparent;border:none;cursor:pointer;padding:4px;z-index:200;
+}
+.hamburger span{
+  display:block;width:24px;height:2px;
+  background:#fff;border-radius:2px;
+  transition:transform .3s,opacity .3s;
+}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+/* mobile nav drawer */
+.mobile-menu{
+  display:none;position:fixed;inset:0;
+  background:rgba(11,15,26,0.97);
+  backdrop-filter:blur(24px);
+  z-index:150;
+  flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;
+}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{
+  font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;
+  color:#fff;text-decoration:none;
+  transition:color .2s;
+}
+.mobile-menu a:hover{color:var(--accent);}
+.mobile-menu .m-cta{
+  font-family:'Manrope',sans-serif;font-size:1rem;font-weight:700;
+  padding:.9rem 2.5rem;background:var(--accent);color:#fff;
+  border:none;border-radius:12px;cursor:pointer;margin-top:.5rem;
+}
+
+@media(max-width:768px){
+  /* nav */
+  nav{padding:.85rem 5vw;}
+  nav .nav-links{display:none;}
+  nav .nav-cta{display:none;}
+  .nav-tag{display:none;}
+  .hamburger{display:flex;}
+
+  /* hero */
+  #hero{min-height:100svh;}
+  .hero-photo{background-position:28% center;}
+  .hero-content{padding:0 5vw;padding-top:90px;}
+  .hero-title{font-size:clamp(2.2rem,9vw,3.2rem);}
+  .hero-sub{font-size:.92rem;}
+  .hero-btns{flex-direction:column;}
+  .btn-primary,.btn-ghost{width:100%;text-align:center;}
+
+  /* sections */
+  section{padding:3.5rem 5vw;}
+
+  /* subjects — 2 col on mobile */
+  .subjects-grid{grid-template-columns:repeat(2,1fr);gap:.75rem;}
+  .subject-card{padding:1.3rem 1.1rem;}
+  .subject-icon{font-size:1.7rem;}
+  .subject-name{font-size:.88rem;}
+  .subject-desc{display:none;}
+
+  /* teachers — 1 col on mobile */
+  .teachers-grid{grid-template-columns:1fr;}
+  #teachers{margin:0;border-radius:0;}
+
+  /* reviews — 1 col on mobile */
+  .reviews-grid{grid-template-columns:1fr;}
+  #reviews{margin:0;border-radius:0;}
+
+  /* contact */
+  #contact{margin:0;border-radius:0;border-left:none;border-right:none;margin-bottom:0;}
+  .contact-inner{grid-template-columns:1fr;gap:2.5rem;}
+  .contact-title{font-size:clamp(1.8rem,7vw,2.5rem);}
+
+  /* footer */
+  footer{flex-direction:column;text-align:center;gap:.6rem;}
+  .footer-copy{order:2;}
+}
+
+@media(max-width:480px){
+  .subjects-grid{grid-template-columns:1fr 1fr;gap:.6rem;}
+  .hero-title{font-size:2.2rem;}
+  .sec-title{font-size:1.9rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="logo">Edu<span>Flow</span></div>
+  <ul class="nav-links">
+    <li><a href="#subjects">Предметы</a></li>
+    <li><a href="#teachers">Преподаватели</a></li>
+    <li><a href="#reviews">Отзывы</a></li>
+    <li><a href="#contact">Записаться</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-tag">🎓 Онлайн-обучение с репетитором</div>
+    <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Записаться</button>
+  </div>
+  <button class="hamburger" id="ham" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#subjects" class="mob-link">Предметы</a>
+  <a href="#teachers" class="mob-link">Преподаватели</a>
+  <a href="#reviews" class="mob-link">Отзывы</a>
+  <button class="m-cta mob-link" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Записаться</button>
+</div>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-photo"></div>
+  <div class="hero-content">
+    <h1 class="hero-title">
+      Учись лучше.<br>
+      <em>Расти быстрее.</em>
+    </h1>
+    <p class="hero-sub">Индивидуальный подход, опытные преподаватели и гибкий график — всё, что нужно для уверенного результата.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('subjects').scrollIntoView({behavior:'smooth'})">Выбрать предмет</button>
+      <button class="btn-ghost" onclick="document.getElementById('teachers').scrollIntoView({behavior:'smooth'})">Наши репетиторы</button>
+    </div>
+  </div>
+  <div class="hero-scroll" onclick="document.getElementById('subjects').scrollIntoView({behavior:'smooth'})">
+    <div class="scroll-line"></div>
+    <span>Листнуть</span>
+  </div>
+</div>
+
+<!-- RIBBON CANVAS -->
+<canvas id="ribbon-canvas"></canvas>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- SUBJECTS -->
+  <section id="subjects">
+    <span class="sec-eyebrow reveal">Направления</span>
+    <h2 class="sec-title reveal">Выбери своё<br>направление</h2>
+    <p class="sec-sub reveal">Более 20 предметов — от школьной программы до подготовки к ЕГЭ и профессиональных курсов.</p>
+    <div class="subjects-grid">
+      <div class="subject-card reveal">
+        <span class="subject-icon">➕</span>
+        <div class="subject-name">Математика</div>
+        <div class="subject-level">Базовый · Профиль · ЕГЭ</div>
+        <p class="subject-desc">Алгебра, геометрия, теория вероятностей. Разбираем каждый тип задач.</p>
+        <span class="subject-price">от 900 ₽/час</span>
+      </div>
+      <div class="subject-card reveal">
+        <span class="subject-icon">🧬</span>
+        <div class="subject-name">Биология</div>
+        <div class="subject-level">Школа · ЕГЭ · ОГЭ</div>
+        <p class="subject-desc">Клетка, генетика, экосистемы. Наглядные схемы и мнемоники.</p>
+        <span class="subject-price">от 850 ₽/час</span>
+      </div>
+      <div class="subject-card reveal">
+        <span class="subject-icon">⚗️</span>
+        <div class="subject-name">Химия</div>
+        <div class="subject-level">Школа · ЕГЭ</div>
+        <p class="subject-desc">Органика, неорганика, реакции. Объясняем логику, а не зубрёжку.</p>
+        <span class="subject-price">от 900 ₽/час</span>
+      </div>
+      <div class="subject-card reveal">
+        <span class="subject-icon">🌍</span>
+        <div class="subject-name">Английский</div>
+        <div class="subject-level">A1 → C2 · IELTS · ЕГЭ</div>
+        <p class="subject-desc">Speaking, Writing, Grammar. Живой язык, а не сухие правила.</p>
+        <span class="subject-price">от 1 000 ₽/час</span>
+      </div>
+      <div class="subject-card reveal">
+        <span class="subject-icon">⚛️</span>
+        <div class="subject-name">Физика</div>
+        <div class="subject-level">Школа · ЕГЭ · Олимпиады</div>
+        <p class="subject-desc">Механика, электродинамика, оптика. Задачи разных уровней.</p>
+        <span class="subject-price">от 950 ₽/час</span>
+      </div>
+      <div class="subject-card reveal">
+        <span class="subject-icon">💻</span>
+        <div class="subject-name">Информатика</div>
+        <div class="subject-level">Python · ЕГЭ · Программирование</div>
+        <p class="subject-desc">Алгоритмы, структуры данных, разбор задач ЕГЭ и олимпиад.</p>
+        <span class="subject-price">от 1 100 ₽/час</span>
+      </div>
+      <div class="subject-card reveal">
+        <span class="subject-icon">📖</span>
+        <div class="subject-name">Русский язык</div>
+        <div class="subject-level">Школа · ЕГЭ · ОГЭ</div>
+        <p class="subject-desc">Орфография, синтаксис, сочинение. Готовим к любому формату.</p>
+        <span class="subject-price">от 800 ₽/час</span>
+      </div>
+      <div class="subject-card reveal">
+        <span class="subject-icon">📐</span>
+        <div class="subject-name">Геометрия</div>
+        <div class="subject-level">5–11 классы · ЕГЭ</div>
+        <p class="subject-desc">Планиметрия, стереометрия, координаты. С нуля до уверенного 80+.</p>
+        <span class="subject-price">от 900 ₽/час</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEACHERS -->
+  <section id="teachers">
+    <span class="sec-eyebrow reveal">Команда</span>
+    <h2 class="sec-title reveal">Наши преподаватели</h2>
+    <p class="sec-sub reveal">Опытные педагоги и выпускники ведущих университетов. Каждый прошёл отбор и стажировку.</p>
+    <div class="teachers-grid">
+      <div class="teacher-card reveal">
+        <img class="teacher-photo" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=280&q=85&fit=crop&crop=faces" alt="Анна Соколова"/>
+        <div class="teacher-info">
+          <div class="teacher-name">Анна Соколова</div>
+          <div class="teacher-subject">Математика · Физика</div>
+          <p class="teacher-bio">Выпускница МГУ, кандидат наук. 8 лет опыта подготовки к ЕГЭ. 94% учеников — от 85 баллов.</p>
+          <div class="teacher-rating"><span class="stars">★★★★★</span> 4.97 · 312 занятий</div>
+        </div>
+      </div>
+      <div class="teacher-card reveal">
+        <img class="teacher-photo" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=280&q=85&fit=crop&crop=faces" alt="Дмитрий Попов"/>
+        <div class="teacher-info">
+          <div class="teacher-name">Дмитрий Попов</div>
+          <div class="teacher-subject">Английский · IELTS</div>
+          <p class="teacher-bio">Жил в Лондоне 5 лет, CELTA certificate. Готовит к IELTS 7.0+ и разговорному уровню C1.</p>
+          <div class="teacher-rating"><span class="stars">★★★★★</span> 4.95 · 480 занятий</div>
+        </div>
+      </div>
+      <div class="teacher-card reveal">
+        <img class="teacher-photo" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=280&q=85&fit=crop&crop=faces" alt="Мария Власова"/>
+        <div class="teacher-info">
+          <div class="teacher-name">Мария Власова</div>
+          <div class="teacher-subject">Биология · Химия</div>
+          <p class="teacher-bio">Аспирантка биофака СПбГУ. Призёр олимпиад. Объясняет сложное простым языком.</p>
+          <div class="teacher-rating"><span class="stars">★★★★★</span> 4.98 · 265 занятий</div>
+        </div>
+      </div>
+      <div class="teacher-card reveal">
+        <img class="teacher-photo" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=280&q=85&fit=crop&crop=faces" alt="Игорь Белов"/>
+        <div class="teacher-info">
+          <div class="teacher-name">Игорь Белов</div>
+          <div class="teacher-subject">Информатика · Python</div>
+          <p class="teacher-bio">Senior-разработчик, Яндекс выпускник. Ведёт курсы по алгоритмам и подготовке к олимпиадам.</p>
+          <div class="teacher-rating"><span class="stars">★★★★★</span> 4.93 · 198 занятий</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews">
+    <span class="sec-eyebrow reveal">Отзывы</span>
+    <h2 class="sec-title reveal">Что говорят ученики</h2>
+    <p class="sec-sub reveal">Реальные истории — от школьников, студентов и взрослых, которые достигли своих целей.</p>
+    <div class="reviews-grid">
+      <div class="review-card reveal">
+        <div class="review-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="review-text">Сдала ЕГЭ по математике на 91 балл после двух месяцев занятий с Анной. До этого боялась даже брать билет. Метод объяснения — просто огонь!</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">К</div>
+          <div><div class="reviewer-name">Ксения, 17 лет</div><div class="reviewer-sub">Математика · Профиль</div></div>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <div class="review-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="review-text">Дмитрий поднял мой английский с B1 до C1 за полгода. Сдал IELTS 7.5. Теперь работаю в международной компании. Это реально изменило мою жизнь.</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar" style="background:linear-gradient(135deg,#10B981,#3B82F6);">А</div>
+          <div><div class="reviewer-name">Артём, 24 года</div><div class="reviewer-sub">Английский · IELTS</div></div>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <div class="review-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="review-text">Мой сын провалил ОГЭ по биологии первый раз. После двух месяцев с Марией — 5 с первой попытки. Она умеет находить подход к подросткам!</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar" style="background:linear-gradient(135deg,#F59E0B,#EF4444);">Е</div>
+          <div><div class="reviewer-name">Елена, мама ученика</div><div class="reviewer-sub">Биология · ОГЭ</div></div>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <div class="review-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="review-text">Хотел научиться программировать с нуля. За 3 месяца с Игорем написал первый проект на Python и прошёл на стажировку. Очень структурированный подход.</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);">М</div>
+          <div><div class="reviewer-name">Максим, 20 лет</div><div class="reviewer-sub">Python · Программирование</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-inner">
+      <div>
+        <span class="sec-eyebrow reveal">Запись</span>
+        <h2 class="contact-title reveal">Начни учиться<br><em>уже сегодня</em></h2>
+        <p class="contact-desc reveal">Оставь заявку — мы подберём репетитора под твои цели и пришлём расписание в течение часа.</p>
+        <div class="contact-perks reveal">
+          <div class="perk"><div class="perk-dot"></div>Первое пробное занятие бесплатно</div>
+          <div class="perk"><div class="perk-dot"></div>Замена репетитора без вопросов</div>
+          <div class="perk"><div class="perk-dot"></div>Гибкий график — занимайся когда удобно</div>
+          <div class="perk"><div class="perk-dot"></div>Запись занятий остаётся навсегда</div>
+        </div>
+      </div>
+      <div class="contact-form reveal">
+        <input class="f-input" type="text" placeholder="Имя ученика">
+        <input class="f-input" type="tel" placeholder="+7 (___) ___-__-__">
+        <select class="f-select">
+          <option value="" disabled selected>Выбери предмет</option>
+          <option>Математика</option>
+          <option>Физика</option>
+          <option>Химия</option>
+          <option>Биология</option>
+          <option>Английский язык</option>
+          <option>Русский язык</option>
+          <option>Информатика / Python</option>
+          <option>Геометрия</option>
+        </select>
+        <select class="f-select">
+          <option value="" disabled selected>Цель обучения</option>
+          <option>Подготовка к ЕГЭ</option>
+          <option>Подготовка к ОГЭ</option>
+          <option>Подтянуть оценки</option>
+          <option>Изучить с нуля</option>
+          <option>Олимпиадная подготовка</option>
+        </select>
+        <button class="f-btn">Записаться на пробный урок →</button>
+        <div class="f-note">Пробный урок бесплатно · Ответим в течение часа</div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /main -->
+
+<footer>
+  <div class="footer-logo">Edu<span>Flow</span></div>
+  <div class="footer-copy">© 2025 EduFlow. Все права защищены.</div>
+  <div style="font-size:0.8rem;color:rgba(255,255,255,0.4);">Москва · Онлайн по всей России</div>
+</footer>
+
+<script>
+// ─── NAV scroll ───
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ─── Hamburger menu ───
+const ham = document.getElementById('ham');
+const mobileMenu = document.getElementById('mobileMenu');
+ham.addEventListener('click', () => {
+  ham.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+document.querySelectorAll('.mob-link').forEach(el => {
+  el.addEventListener('click', () => {
+    ham.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  });
+});
+
+// ─── Scroll reveal ───
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), 80);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// ─── RIBBON CONFETTI ───
+const canvas = document.getElementById('ribbon-canvas');
+const ctx = canvas.getContext('2d');
+let ribbons = [];
+let animId = null;
+let triggered = false;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Ribbon {
+  constructor() { this.reset(true); }
+  reset(init) {
+    this.x = Math.random() * canvas.width;
+    this.y = init ? Math.random() * canvas.height - canvas.height : -30;
+    this.w = 6 + Math.random() * 14;
+    this.h = 18 + Math.random() * 28;
+    this.vx = (Math.random() - 0.5) * 4;
+    this.vy = 2.5 + Math.random() * 4;
+    this.angle = Math.random() * Math.PI * 2;
+    this.spin = (Math.random() - 0.5) * 0.18;
+    this.colors = [
+      '#4F8EF7','#A78BFA','#F5C842','#F472B6',
+      '#34D399','#FB923C','#60A5FA','#FBBF24',
+      '#E879F9','#4ADE80'
+    ];
+    this.color = this.colors[Math.floor(Math.random() * this.colors.length)];
+    this.opacity = 0.75 + Math.random() * 0.25;
+    this.life = 1;
+    this.decay = 0.004 + Math.random() * 0.006;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.angle += this.spin;
+    this.vx *= 0.99;
+    this.life -= this.decay;
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.life * this.opacity;
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle);
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.rect(-this.w/2, -this.h/2, this.w, this.h);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function spawnRibbons(count) {
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const r = new Ribbon();
+      r.x = Math.random() * canvas.width;
+      r.y = -20 - Math.random() * 80;
+      r.vy = 3 + Math.random() * 5;
+      r.vx = (Math.random() - 0.5) * 8;
+      ribbons.push(r);
+    }, i * 12);
+  }
+}
+
+function animateRibbons() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ribbons = ribbons.filter(r => r.life > 0 && r.y < canvas.height + 60);
+  ribbons.forEach(r => { r.update(); r.draw(); });
+  if (ribbons.length > 0) {
+    animId = requestAnimationFrame(animateRibbons);
+  } else {
+    canvas.classList.remove('active');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+// trigger when scrolling past hero
+const hero = document.getElementById('hero');
+let ribbonTriggered = false;
+
+const heroObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (!e.isIntersecting && !ribbonTriggered && window.scrollY > 100) {
+      ribbonTriggered = true;
+      canvas.classList.add('active');
+      spawnRibbons(160);
+      if (animId) cancelAnimationFrame(animId);
+      animateRibbons();
+      // re-arm after 8s
+      setTimeout(() => { ribbonTriggered = false; }, 8000);
+    }
+  });
+}, { threshold: 0.1 });
+heroObserver.observe(hero);
+</script>
+</body>
+</html>
